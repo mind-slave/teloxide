@@ -235,6 +235,7 @@ mod tests {
                     is_from_offline: false,
                     business_connection_id: None,
                 }),
+                rich_message: None,
             }),
         }
     }

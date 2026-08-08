@@ -128,6 +128,17 @@ impl MessageEntity {
         Self { kind: MessageEntityKind::CustomEmoji { custom_emoji_id }, offset, length }
     }
 
+    /// Create a message entity representing a date and time.
+    #[must_use]
+    pub const fn date_time(
+        unix_time: Option<i64>,
+        date_time_format: Option<String>,
+        offset: usize,
+        length: usize,
+    ) -> Self {
+        Self { kind: MessageEntityKind::DateTime { unix_time, date_time_format }, offset, length }
+    }
+
     #[must_use]
     pub fn kind(mut self, val: MessageEntityKind) -> Self {
         self.kind = val;
@@ -268,6 +279,7 @@ pub enum MessageEntityKind {
     TextLink { url: reqwest::Url },
     TextMention { user: User },
     CustomEmoji { custom_emoji_id: CustomEmojiId },
+    DateTime { unix_time: Option<i64>, date_time_format: Option<String> },
 }
 
 #[cfg(test)]
@@ -337,6 +349,42 @@ mod tests {
             from_str::<MessageEntity>(r#"{"type":"pre","offset":1,"length":2,"language":"rust"}"#)
                 .unwrap()
         );
+    }
+
+    #[test]
+    fn date_time() {
+        use serde_json::from_str;
+
+        assert_eq!(
+            MessageEntity {
+                kind: MessageEntityKind::DateTime {
+                    unix_time: Some(1647531900),
+                    date_time_format: Some("wDT".to_string()),
+                },
+                offset: 0,
+                length: 5,
+            },
+            from_str::<MessageEntity>(
+                r#"{"type":"date_time","offset":0,"length":5,"unix_time":1647531900,"date_time_format":"wDT"}"#
+            )
+            .unwrap()
+        );
+    }
+
+    #[test]
+    fn date_time_with_none_fields() {
+        use serde_json::to_string;
+
+        let json = to_string(&MessageEntity {
+            kind: MessageEntityKind::DateTime { unix_time: None, date_time_format: None },
+            offset: 1,
+            length: 2,
+        })
+        .unwrap();
+
+        assert!(!json.contains("unix_time"));
+        assert!(!json.contains("date_time_format"));
+        assert!(json.contains("\"type\":\"date_time\""));
     }
 
     // https://github.com/teloxide/teloxide-core/pull/145

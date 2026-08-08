@@ -14,7 +14,7 @@ use crate::types::{
     GiveawayCreated, GiveawayWinners, InlineKeyboardMarkup, Invoice, LinkPreviewOptions, Location,
     MaybeInaccessibleMessage, MessageAutoDeleteTimerChanged, MessageEntity, MessageEntityRef,
     MessageId, MessageOrigin, PaidMediaInfo, PaidMessagePriceChanged, PassportData, PhotoSize,
-    Poll, ProximityAlertTriggered, RefundedPayment, Sticker, Story, SuccessfulPayment,
+    Poll, ProximityAlertTriggered, RefundedPayment, RichMessage, Sticker, Story, SuccessfulPayment,
     SuggestedPostApprovalFailed, SuggestedPostApproved, SuggestedPostDeclined, SuggestedPostInfo,
     SuggestedPostPaid, SuggestedPostRefunded, TextQuote, ThreadId, True, UniqueGiftInfo, User,
     UsersShared, Venue, Video, VideoChatEnded, VideoChatParticipantsInvited, VideoChatScheduled,
@@ -82,6 +82,9 @@ pub struct Message {
 
     #[serde(flatten)]
     pub kind: MessageKind,
+
+    /// Rich message content, if the message is a rich message.
+    pub rich_message: Option<RichMessage>,
 }
 
 // FIXME: this could be a use-case for serde mixed-tags, some variants need to
@@ -1000,7 +1003,7 @@ mod getters {
         MessageSuggestedPostApprovalFailed, MessageSuggestedPostApproved,
         MessageSuggestedPostDeclined, MessageSuggestedPostPaid, MessageSuggestedPostRefunded,
         MessageSupergroupChatCreated, MessageUsersShared, MessageVideoChatParticipantsInvited,
-        PhotoSize, Story, TextQuote, User,
+        PhotoSize, RichMessage, Story, TextQuote, User,
     };
 
     use super::{
@@ -2032,6 +2035,11 @@ mod getters {
         }
 
         #[must_use]
+        pub fn rich_message(&self) -> Option<&RichMessage> {
+            self.rich_message.as_ref()
+        }
+
+        #[must_use]
         pub fn reply_markup(&self) -> Option<&types::InlineKeyboardMarkup> {
             match &self.kind {
                 Common(MessageCommon { reply_markup, .. }) => reply_markup.as_ref(),
@@ -2401,6 +2409,7 @@ mod tests {
                         photo: None,
                     }
                 }),
+                rich_message: None,
                 via_bot: None
             }
         );
@@ -3031,7 +3040,8 @@ mod tests {
                             prize_star_count: None,
                             premium_subscription_month_count: Some(6)
                         }
-                    })
+                    }),
+                    rich_message: None,
                 })),
                 is_star_giveaway: false,
             }
