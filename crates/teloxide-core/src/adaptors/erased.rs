@@ -219,6 +219,8 @@ where
         send_contact,
         send_poll,
         send_checklist,
+        send_rich_message,
+        send_rich_message_draft,
         send_dice,
         send_chat_action,
         set_message_reaction,
@@ -538,6 +540,19 @@ trait ErasableRequester<'a> {
         chat_id: ChatId,
         checklist: InputChecklist,
     ) -> ErasedRequest<'a, SendChecklist, Self::Err>;
+
+    fn send_rich_message(
+        &self,
+        chat_id: Recipient,
+        rich_message: InputRichMessage,
+    ) -> ErasedRequest<'a, SendRichMessage, Self::Err>;
+
+    fn send_rich_message_draft(
+        &self,
+        chat_id: ChatId,
+        draft_id: u32,
+        rich_message: InputRichMessage,
+    ) -> ErasedRequest<'a, SendRichMessageDraft, Self::Err>;
 
     fn send_dice(&self, chat_id: Recipient) -> ErasedRequest<'a, SendDice, Self::Err>;
 
@@ -886,13 +901,11 @@ trait ErasableRequester<'a> {
         &self,
         chat_id: Recipient,
         message_id: MessageId,
-        text: String,
     ) -> ErasedRequest<'a, EditMessageText, Self::Err>;
 
     fn edit_message_text_inline(
         &self,
         inline_message_id: String,
-        text: String,
     ) -> ErasedRequest<'a, EditMessageTextInline, Self::Err>;
 
     fn edit_message_caption(
@@ -1517,6 +1530,23 @@ where
         Requester::send_checklist(self, business_connection_id, chat_id, checklist).erase()
     }
 
+    fn send_rich_message(
+        &self,
+        chat_id: Recipient,
+        rich_message: InputRichMessage,
+    ) -> ErasedRequest<'a, SendRichMessage, Self::Err> {
+        Requester::send_rich_message(self, chat_id, rich_message).erase()
+    }
+
+    fn send_rich_message_draft(
+        &self,
+        chat_id: ChatId,
+        draft_id: u32,
+        rich_message: InputRichMessage,
+    ) -> ErasedRequest<'a, SendRichMessageDraft, Self::Err> {
+        Requester::send_rich_message_draft(self, chat_id, draft_id, rich_message).erase()
+    }
+
     fn send_dice(&self, chat_id: Recipient) -> ErasedRequest<'a, SendDice, Self::Err> {
         Requester::send_dice(self, chat_id).erase()
     }
@@ -2010,17 +2040,15 @@ where
         &self,
         chat_id: Recipient,
         message_id: MessageId,
-        text: String,
     ) -> ErasedRequest<'a, EditMessageText, Self::Err> {
-        Requester::edit_message_text(self, chat_id, message_id, text).erase()
+        Requester::edit_message_text(self, chat_id, message_id).erase()
     }
 
     fn edit_message_text_inline(
         &self,
         inline_message_id: String,
-        text: String,
     ) -> ErasedRequest<'a, EditMessageTextInline, Self::Err> {
-        Requester::edit_message_text_inline(self, inline_message_id, text).erase()
+        Requester::edit_message_text_inline(self, inline_message_id).erase()
     }
 
     fn edit_message_caption(

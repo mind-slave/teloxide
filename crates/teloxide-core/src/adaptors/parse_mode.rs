@@ -324,6 +324,8 @@ where
         transfer_gift,
         delete_story,
         send_invoice,
+        send_rich_message,
+        send_rich_message_draft,
         create_invoice_link,
         answer_shipping_query,
         answer_pre_checkout_query,
@@ -515,6 +517,7 @@ fn visit_parse_modes_in_input_media(
         Animation(m) => &mut m.parse_mode,
         Audio(m) => &mut m.parse_mode,
         Document(m) => &mut m.parse_mode,
+        VoiceNote(m) => &mut m.parse_mode,
     };
 
     visitor(parse_mode);

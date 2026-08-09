@@ -999,27 +999,16 @@ pub trait Requester {
     type EditMessageText: Request<Payload = EditMessageText, Err = Self::Err>;
 
     /// For Telegram documentation see [`EditMessageText`].
-    fn edit_message_text<C, T>(
-        &self,
-        chat_id: C,
-        message_id: MessageId,
-        text: T,
-    ) -> Self::EditMessageText
+    fn edit_message_text<C>(&self, chat_id: C, message_id: MessageId) -> Self::EditMessageText
     where
-        C: Into<Recipient>,
-        T: Into<String>;
+        C: Into<Recipient>;
 
     type EditMessageTextInline: Request<Payload = EditMessageTextInline, Err = Self::Err>;
 
     /// For Telegram documentation see [`EditMessageTextInline`].
-    fn edit_message_text_inline<I, T>(
-        &self,
-        inline_message_id: I,
-        text: T,
-    ) -> Self::EditMessageTextInline
+    fn edit_message_text_inline<I>(&self, inline_message_id: I) -> Self::EditMessageTextInline
     where
-        I: Into<String>,
-        T: Into<String>;
+        I: Into<String>;
 
     type EditMessageCaption: Request<Payload = EditMessageCaption, Err = Self::Err>;
 
@@ -1645,6 +1634,29 @@ pub trait Requester {
     fn get_game_high_scores<T>(&self, user_id: UserId, target: T) -> Self::GetGameHighScores
     where
         T: Into<TargetMessage>;
+
+    type SendRichMessage: Request<Payload = SendRichMessage, Err = Self::Err>;
+
+    /// For Telegram documentation see [`SendRichMessage`].
+    fn send_rich_message<C>(
+        &self,
+        chat_id: C,
+        rich_message: InputRichMessage,
+    ) -> Self::SendRichMessage
+    where
+        C: Into<Recipient>;
+
+    type SendRichMessageDraft: Request<Payload = SendRichMessageDraft, Err = Self::Err>;
+
+    /// For Telegram documentation see [`SendRichMessageDraft`].
+    fn send_rich_message_draft<C>(
+        &self,
+        chat_id: C,
+        draft_id: u32,
+        rich_message: InputRichMessage,
+    ) -> Self::SendRichMessageDraft
+    where
+        C: Into<ChatId>;
     // END BLOCK requester_methods
 }
 
@@ -1694,6 +1706,8 @@ macro_rules! forward_all {
             send_contact,
             send_poll,
             send_checklist,
+            send_rich_message,
+            send_rich_message_draft,
             send_dice,
             send_chat_action,
             set_message_reaction,

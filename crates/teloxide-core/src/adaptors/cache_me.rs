@@ -117,6 +117,8 @@ where
         send_contact,
         send_poll,
         send_checklist,
+        send_rich_message,
+        send_rich_message_draft,
         send_dice,
         send_chat_action,
         set_message_reaction,

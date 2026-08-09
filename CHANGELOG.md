@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Support for TBA 9.2 ([#1403](https://github.com/teloxide/teloxide/pull/1403))
   - Add `filter_suggested_post_approved`, `filter_suggested_post_approval_failed`, `filter_suggested_post_declined`, `filter_suggested_post_paid`, `filter_suggested_post_refunded` filters to the `MessageFilterExt` trait
   - `ChatFullInfoPublicKind::Supergroup` is now of type `Box<ChatFullInfoPublicSupergroup>` instead of `ChatFullInfoPublicSupergroup` [**BC**]
+- Support for rich messages (TBA 10.1/10.2):
+  - Receive types: `RichMessage`, `RichBlock`, `RichBlockKnown`, `RichBlockCaption`, `RichBlockListItem`, `RichBlockTableCell`, `RichText`, `RichTextStyled`, `MessageEntityKind::DateTime`, `Message::rich_message`
+  - Send types: `InputRichMessage`, `InputRichMessageMedia`, `InputRichBlock`, `InputRichBlockListItem`, `InputMediaVoiceNote`
+  - Methods: `send_rich_message`, `send_rich_message_draft`, `edit_message_text` and `edit_message_text_inline` now accept `rich_message`; `text` became optional in both
 
 ### Fixed
 

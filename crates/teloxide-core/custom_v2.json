@@ -7544,8 +7544,8 @@
         },
         {
           "name": "text",
-          "description": "New text of the message, 1-4096 characters after entities parsing",
-          "required": true,
+          "description": "New text of the message, 1-4096 characters after entity parsing; required if *rich\\_message* isn't specified",
+          "required": false,
           "type_info": {
             "type": "string",
             "min_len": 1,
@@ -7581,6 +7581,15 @@
           "type_info": {
             "type": "reference",
             "reference": "LinkPreviewOptions"
+          }
+        },
+        {
+          "name": "rich_message",
+          "description": "New rich content of the message; required if *text* isn't specified. Direct upload of new files isn't supported when an inline message is edited.",
+          "required": false,
+          "type_info": {
+            "type": "reference",
+            "reference": "InputRichMessage"
           }
         },
         {

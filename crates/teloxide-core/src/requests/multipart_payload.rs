@@ -3,7 +3,6 @@ use crate::{
     requests::Payload,
     types::{InputFile, InputFileLike, InputMedia, InputPaidMedia, InputSticker},
 };
-
 /// Payloads that need to be sent as `multipart/form-data` because they contain
 /// files inside.
 pub trait MultipartPayload: Payload {
@@ -52,6 +51,20 @@ impl MultipartPayload for payloads::EditMessageMediaInline {
     }
 }
 
+impl MultipartPayload for payloads::EditMessageText {
+    fn copy_files(&self, into: &mut dyn FnMut(InputFile)) {
+        if let Some(rich_message) = &self.rich_message {
+            rich_message.files().into_iter().for_each(|f| f.copy_into(into));
+        }
+    }
+
+    fn move_files(&mut self, into: &mut dyn FnMut(InputFile)) {
+        if let Some(rich_message) = &mut self.rich_message {
+            rich_message.files_mut().into_iter().for_each(|f| f.move_into(into));
+        }
+    }
+}
+
 impl MultipartPayload for payloads::CreateNewStickerSet {
     fn copy_files(&self, into: &mut dyn FnMut(InputFile)) {
         self.stickers
@@ -63,5 +76,15 @@ impl MultipartPayload for payloads::CreateNewStickerSet {
         self.stickers
             .iter_mut()
             .for_each(|InputSticker { sticker: f, .. }: &mut InputSticker| f.move_into(into))
+    }
+}
+
+impl MultipartPayload for payloads::SendRichMessage {
+    fn copy_files(&self, into: &mut dyn FnMut(InputFile)) {
+        self.rich_message.files().into_iter().for_each(|f| f.copy_into(into))
+    }
+
+    fn move_files(&mut self, into: &mut dyn FnMut(InputFile)) {
+        self.rich_message.files_mut().into_iter().for_each(|f| f.move_into(into))
     }
 }

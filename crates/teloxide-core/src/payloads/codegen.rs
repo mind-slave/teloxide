@@ -69,6 +69,10 @@ fn codegen_payloads() {
                     | "EditMessageMedia"
                     | "EditMessageMediaInline"
                     | "CreateNewStickerSet"
+                    | "SendRichMessage"
+                    | "SendRichMessageDraft"
+                    | "EditMessageText"
+                    | "EditMessageTextInline"
             ) {
             "#[derive(Debug, Clone, Serialize)]".to_owned()
         } else {
