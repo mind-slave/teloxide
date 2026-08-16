@@ -608,10 +608,10 @@ mod test {
                     }),
                 },
                 sender_business_bot: None,
+                forward_origin: None,
                 direct_messages_topic: None,
                 kind: MessageKind::Common(MessageCommon {
                     reply_to_message: None,
-                    forward_origin: None,
                     external_reply: None,
                     quote: None,
                     reply_to_checklist_task_id: None,

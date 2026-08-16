@@ -208,7 +208,6 @@ mod tests {
                 direct_messages_topic: None,
                 kind: MessageKind::Common(MessageCommon {
                     reply_to_message: None,
-                    forward_origin: None,
                     external_reply: None,
                     quote: None,
                     edit_date: None,

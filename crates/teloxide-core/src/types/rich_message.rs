@@ -19,7 +19,7 @@ pub struct RichMessage {
 mod tests {
     use cool_asserts::assert_matches;
 
-    use crate::types::{Message, MessageKind, RichBlockKnown, RichText};
+    use crate::types::{Message, MessageId, MessageKind, MessageOrigin, RichBlockKnown, RichText};
 
     use super::*;
 
@@ -76,6 +76,58 @@ mod tests {
             RichBlock::Known(RichBlockKnown::Photo { photo, .. }) if photo.len() == 1
         );
         assert_matches!(&rich_message.blocks[2], RichBlock::Unknown(_));
+    }
+
+    #[test]
+    fn de_channel_copy_keeps_forward_origin() {
+        // Regression: a rich channel post copied into a linked discussion
+        // group arrives with `forward_origin` at the top level of the Message
+        // object. It used to be dropped because `forward_origin` lived inside
+        // `MessageCommon` (never populated for rich messages), so
+        // `forward_from_message_id` returned `None` and system-copy handlers
+        // never fired.
+        let json = r#"{
+            "message_id": 1,
+            "date": 0,
+            "chat": {
+                "id": -1001277684982,
+                "type": "group",
+                "title": "Test group"
+            },
+            "sender_chat": {
+                "id": -1001630712298,
+                "type": "channel",
+                "title": "TEST_CHANNEL1"
+            },
+            "forward_origin": {
+                "type": "channel",
+                "chat": {
+                    "id": -1001630712298,
+                    "type": "channel",
+                    "title": "TEST_CHANNEL1"
+                },
+                "message_id": 777,
+                "date": 0
+            },
+            "rich_message": {
+                "blocks": [
+                    {
+                        "type": "paragraph",
+                        "text": "Hello"
+                    }
+                ]
+            }
+        }"#;
+
+        let message = serde_json::from_str::<Message>(json).unwrap();
+        assert_matches!(message.kind, MessageKind::Empty {});
+
+        let origin = message.forward_origin().unwrap();
+        assert_matches!(
+            origin,
+            MessageOrigin::Channel { message_id, .. } if *message_id == MessageId(777)
+        );
+        assert_eq!(message.forward_from_message_id(), Some(MessageId(777)));
     }
 
     #[test]

@@ -80,6 +80,13 @@ pub struct Message {
     /// connected business account.
     pub sender_business_bot: Option<User>,
 
+    /// Information about the original message for forwarded messages.
+    ///
+    /// Kept at the `Message` level (not inside `MessageCommon`) so it is also
+    /// available for rich messages, which deserialize as `MessageKind::Empty`
+    /// and thus never populate the fields of `MessageCommon`.
+    pub forward_origin: Option<MessageOrigin>,
+
     #[serde(flatten)]
     pub kind: MessageKind,
 
@@ -180,9 +187,6 @@ pub struct MessageCommon {
 
     /// Unique identifier of the message effect added to the message
     pub effect_id: Option<EffectId>,
-
-    /// Information about the original message for forwarded messages
-    pub forward_origin: Option<MessageOrigin>,
 
     /// For replies, the original message. Note that the Message object in this
     /// field will not contain further `reply_to_message` fields even if it
@@ -1052,10 +1056,7 @@ mod getters {
 
         #[must_use]
         pub fn forward_origin(&self) -> Option<&MessageOrigin> {
-            match &self.kind {
-                Common(MessageCommon { forward_origin, .. }) => forward_origin.as_ref(),
-                _ => None,
-            }
+            self.forward_origin.as_ref()
         }
 
         #[must_use]
@@ -2400,6 +2401,7 @@ mod tests {
                     }),
                 },
                 sender_business_bot: None,
+                forward_origin: None,
                 kind: MessageKind::ChatShared(MessageChatShared {
                     chat_shared: ChatShared {
                         request_id: RequestId(348349),
@@ -3018,6 +3020,7 @@ mod tests {
                     },
                     via_bot: None,
                     sender_business_bot: None,
+                    forward_origin: None,
                     suggested_post_info: None,
                     kind: MessageKind::Giveaway(MessageGiveaway {
                         giveaway: Giveaway {
